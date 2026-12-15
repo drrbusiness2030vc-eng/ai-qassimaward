@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>المساعد الذكي - جائزة القصيم للتميز والإبداع</title>
+  <style>
+    :root { --navy:#1F2F7A; --gold:#C9972F; --cream:#FBF8F1; --soft:#F4EFE2; --text:#1C2233 }
+    * { box-sizing:border-box }
+    body { margin:0; font-family:"Segoe UI",Tahoma,sans-serif; color:var(--text); background:var(--cream) }
+    header { background:var(--navy); color:white; border-bottom:4px solid var(--gold); text-align:center; padding:28px 20px }
+    header h1 { margin:0 0 6px; font-size:clamp(22px,4vw,34px) }
+    header p { margin:0; opacity:.9 }
+    main { width:min(900px,calc(100% - 24px)); margin:24px auto }
+    .app { background:white; border:1px solid #E6DFCF; border-radius:16px; overflow:hidden; box-shadow:0 8px 24px rgba(31,47,122,.08) }
+    .bar { background:#F4EFE2; padding:10px 16px; display:flex; justify-content:space-between; align-items:center }
+    .bar button { border:0; background:var(--navy); color:white; border-radius:8px; padding:8px 12px; cursor:pointer }
+    .chat { height:430px; overflow-y:auto; padding:18px; display:flex; flex-direction:column; gap:12px }
+    .msg { max-width:85%; padding:11px 14px; border-radius:12px; line-height:1.8; white-space:pre-line }
+    .bot { background:#F4EFE2; align-self:flex-start }
+    .user { background:var(--navy); color:white; align-self:flex-end }
+    .suggestions { display:flex; flex-wrap:wrap; gap:8px; padding:0 18px 12px }
+    .suggestions button { border:1px solid var(--navy); background:white; color:var(--navy); border-radius:999px; padding:7px 13px; cursor:pointer; font-family:inherit }
+    .suggestions button:hover { background:var(--navy); color:white }
+    form { display:flex; gap:8px; padding:14px 18px 18px; border-top:1px solid #eee }
+    input { flex:1; min-width:0; border:1px solid #ddd; border-radius:10px; padding:12px; font:inherit }
+    input:focus { outline:2px solid var(--gold); border-color:transparent }
+    form button { border:0; background:var(--navy); color:white; border-radius:10px; padding:0 22px; cursor:pointer }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>المساعد الذكي لجائزة القصيم للتميز والإبداع</h1>
+    <p>إجابات مبنية على الأدلة الرسمية للدورة السابعة</p>
+  </header>
+  <main>
+    <div class="app">
+      <div class="bar"><strong>محادثة الاستفسارات</strong><button id="reset" type="button">محادثة جديدة</button></div>
+      <div id="chat" class="chat" aria-live="polite"><div class="msg bot">أهلاً ومرحباً بك. اكتب سؤالك أو اختر سؤالاً مقترحاً.</div></div>
+      <div class="suggestions" id="suggestions"></div>
+      <form id="form">
+        <input id="question" maxlength="300" required placeholder="اكتب سؤالك هنا..." aria-label="السؤال">
+        <button type="submit">إرسال</button>
+      </form>
+    </div>
+  </main>
+  <script>
+    const KB = [
+      { k:["فروع","المسارات","أفرع","كم فرع"], a:"للجائزة ستة فروع:\n1. التميز المؤسسي\n2. التميز في البحث العلمي والابتكار\n3. التميز في التعليم\n4. التميز البيئي\n5. التميز في القطاع غير الربحي\n6. التميز الوطني" },
+      { k:["من يحق","الفئات","المشاركة","يشارك","الترشيح"], a:"يتاح التقديم للجهات الحكومية ومؤسسات القطاع الخاص والقطاع غير الربحي والأفراد داخل المملكة العربية السعودية، وفق الفئات المحددة في دليل كل فرع." },
+      { k:["الأفراد","فردي","فرد","مشارك فرد"], a:"يجوز للأفراد المشاركة في فروع البحث العلمي والابتكار والتميز البيئي والتميز الوطني، وفق اشتراطات كل فرع." },
+      { k:["كيف أقدم","طريقة التقديم","كيف أشارك","أقدم مشاركتي","رفع المشاركة"], a:"التقديم عبر الموقع الرسمي للجائزة فقط:\nhttps://qassimaward.com/\nسجل الدخول أو أنشئ حساباً، واختر الفرع والمجال والفئة، ثم أكمل البيانات والشواهد وأرسل المشاركة." },
+      { k:["الموعد","آخر موعد","متى ينتهي","فترة التقديم","متى التقديم"], a:"ينتهي التقديم لجميع الفروع يوم الخميس 18 مارس 2027م، الموافق 10 شوال 1448هـ وفق تقويم أم القرى." },
+      { k:["الاشتراطات","الشروط العامة","شروط المشاركة","الشروط"], a:"تشمل الاشتراطات: التقديم داخل المملكة وفق فئات الفرع، الالتزام بالمواعيد، التقديم عبر الموقع الرسمي، وعدم الفوز بعمل سبق له الفوز بالجائزة لنفس الفرع في دورات سابقة." },
+      { k:["الشواهد","الأدلة","التوثيق","الإثبات"], a:"يجب أن تقود الشواهد القارئ مباشرة إلى موضع الإثبات، وأن توضح المدة ووحدة القياس والمصدر والرقم وترقيم الصفحات، مع التحقق من جودة البيانات وحماية البيانات الشخصية." },
+      { k:["التواصل","البريد","الإيميل","الدعم"], a:"البريد الإلكتروني الرسمي:\nqassimaward@alqassim.gov.sa\nالموقع الرسمي:\nhttps://qassimaward.com/" },
+      { k:["الرعاية","راعي","أرغب بالرعاية","المشاركة في الرعاية"], a:"للاستفسار عن المشاركة في رعاية الجائزة، تواصل مع فريق الجائزة عبر:\nqassimaward@alqassim.gov.sa\nأو عبر موقعها الرسمي:\nhttps://qassimaward.com/" },
+      { k:["الأدلة","تحميل الدليل","أجد الأدلة"], a:"الأدلة الرسمية ومعلومات الدورات متاحة من خلال الموقع الرسمي:\nhttps://qassimaward.com/" }
+    ];
+    const suggestions = ["كيف أقدم مشاركتي؟","من يحق له المشاركة؟","ما هي فروع الجائزة؟","متى آخر موعد للتقديم؟","أرغب بالمشاركة برعاية الجائزة؟","أين أجد أدلة الجائزة؟"];
+    const chat=document.getElementById("chat"), input=document.getElementById("question");
+    function add(text,cls){ const el=document.createElement("div"); el.className="msg "+cls; el.textContent=text; chat.appendChild(el); chat.scrollTop=chat.scrollHeight }
+    function norm(s){ return s.normalize("NFKC").replace(/[ً-ٟـ]/g,"").replace(/[إأآ]/g,"ا").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ة/g,"ه").replace(/[^؀-ۿa-zA-Z0-9\s]/g," ").toLowerCase().replace(/\s+/g," ").trim() }
+    function answer(q){ const n=norm(q); let best=null,score=-1; for(const item of KB){let s=0;for(const k of item.k)if(n.includes(norm(k)))s+=3;if(s>score){score=s;best=item}} return score>0?best.a:"لم أجد إجابة مؤكدة لهذا السؤال في المحتوى المضمن. يمكنك مراجعة الموقع الرسمي أو التواصل مع فريق الجائزة:\nhttps://qassimaward.com/\nqassimaward@alqassim.gov.sa" }
+    document.getElementById("form").addEventListener("submit",e=>{e.preventDefault();const q=input.value.trim();if(!q)return;add(q,"user");input.value="";setTimeout(()=>add(answer(q),"bot"),250)});
+    document.getElementById("reset").addEventListener("click",()=>{chat.replaceChildren();add("أهلاً ومرحباً بك. اكتب سؤالك أو اختر سؤالاً مقترحاً.","bot")});
+    const box=document.getElementById("suggestions"); suggestions.forEach(s=>{const b=document.createElement("button");b.textContent=s;b.onclick=()=>{input.value=s;document.getElementById("form").requestSubmit()};box.appendChild(b)});
+  </script>
+</body>
+</html>
