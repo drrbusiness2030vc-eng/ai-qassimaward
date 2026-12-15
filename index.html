@@ -1,70 +1,528 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>المساعد الذكي - جائزة القصيم للتميز والإبداع</title>
-  <style>
-    :root { --navy:#1F2F7A; --gold:#C9972F; --cream:#FBF8F1; --soft:#F4EFE2; --text:#1C2233 }
-    * { box-sizing:border-box }
-    body { margin:0; font-family:"Segoe UI",Tahoma,sans-serif; color:var(--text); background:var(--cream) }
-    header { background:var(--navy); color:white; border-bottom:4px solid var(--gold); text-align:center; padding:28px 20px }
-    header h1 { margin:0 0 6px; font-size:clamp(22px,4vw,34px) }
-    header p { margin:0; opacity:.9 }
-    main { width:min(900px,calc(100% - 24px)); margin:24px auto }
-    .app { background:white; border:1px solid #E6DFCF; border-radius:16px; overflow:hidden; box-shadow:0 8px 24px rgba(31,47,122,.08) }
-    .bar { background:#F4EFE2; padding:10px 16px; display:flex; justify-content:space-between; align-items:center }
-    .bar button { border:0; background:var(--navy); color:white; border-radius:8px; padding:8px 12px; cursor:pointer }
-    .chat { height:430px; overflow-y:auto; padding:18px; display:flex; flex-direction:column; gap:12px }
-    .msg { max-width:85%; padding:11px 14px; border-radius:12px; line-height:1.8; white-space:pre-line }
-    .bot { background:#F4EFE2; align-self:flex-start }
-    .user { background:var(--navy); color:white; align-self:flex-end }
-    .suggestions { display:flex; flex-wrap:wrap; gap:8px; padding:0 18px 12px }
-    .suggestions button { border:1px solid var(--navy); background:white; color:var(--navy); border-radius:999px; padding:7px 13px; cursor:pointer; font-family:inherit }
-    .suggestions button:hover { background:var(--navy); color:white }
-    form { display:flex; gap:8px; padding:14px 18px 18px; border-top:1px solid #eee }
-    input { flex:1; min-width:0; border:1px solid #ddd; border-radius:10px; padding:12px; font:inherit }
-    input:focus { outline:2px solid var(--gold); border-color:transparent }
-    form button { border:0; background:var(--navy); color:white; border-radius:10px; padding:0 22px; cursor:pointer }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>جائزة القصيم للتميز والإبداع - مساعد الاستفسارات</title>
+<meta name="claude:search" content="صفحة عربية لمساعد استفسارات جائزة القصيم للتميز والإبداع (الدورة السابعة). يكتب الزائر سؤاله أو يختار من الأسئلة الشائعة فيجيبه المساعد من الأدلة الرسمية. تصميم كحلي وذهبي بنمط موقع رسمي، وتشبه أدوات الأسئلة الشائعة وروبوتات الدعم.">
+<style>
+  :root {
+    --primary: #1F2F7A;      /* كحلي من غلاف الأدلة الرسمية */
+    --primary-2: #2B3F95;
+    --accent: #C9972F;       /* ذهبي من خطوط الأدلة */
+    --bg: #FBF8F1;           /* كريمي من خلفية الأدلة */
+    --soft: #F4EFE2;
+    --card: #FFFFFF;
+    --text: #1C2233;
+    --muted: #6B7080;
+    --border: #E6DFCF;
+    --radius: 14px;
+    --shadow: 0 6px 22px rgba(31,47,122,.08);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, "Noto Kufi Arabic", Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.8;
+  }
+  a { color: inherit; text-decoration: none; }
+  .container { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+
+  .topbar { background: var(--primary); color: #E9ECF7; font-size: .85rem; padding: 8px 0; }
+  .topbar .container { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+  header { background: #fff; border-bottom: 3px solid var(--accent); position: sticky; top: 0; z-index: 10; }
+  header .container { display: flex; align-items: center; justify-content: space-between; height: 76px; gap: 12px; }
+  .logo { display: flex; align-items: center; gap: 12px; font-weight: 800; color: var(--primary); font-size: 1.05rem; }
+  .logo .mark {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: var(--primary); border: 3px solid var(--accent);
+    display: grid; place-items: center; color: var(--accent); font-weight: 900; font-size: 1.2rem;
+  }
+  nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 22px; }
+  nav a { font-weight: 600; color: var(--text); padding: 6px 0; border-bottom: 2px solid transparent; }
+  nav a:hover { color: var(--primary); border-color: var(--accent); }
+  .btn { display: inline-block; padding: 11px 24px; border-radius: 10px; font-weight: 700; font-family: inherit; font-size: .95rem; cursor: pointer; border: none; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-2); }
+  .btn-gold { background: var(--accent); color: #fff; }
+  .btn-gold:hover { opacity: .92; }
+  .btn-ghost { background: transparent; color: #fff; border: 1.5px solid #fff; }
+  .btn-ghost:hover { background: #fff; color: var(--primary); }
+
+  .hero {
+    background:
+      linear-gradient(135deg, rgba(31,47,122,.96), rgba(43,63,149,.92)),
+      radial-gradient(circle at 85% 20%, rgba(201,151,47,.35), transparent 40%);
+    color: #fff; padding: 90px 0 80px; text-align: center;
+  }
+  .hero h1 { font-size: clamp(2rem, 4.5vw, 3rem); margin: 0 0 14px; font-weight: 900; }
+  .hero .tag { display: inline-block; background: rgba(255,255,255,.12); border: 1px solid rgba(201,151,47,.7); padding: 6px 16px; border-radius: 999px; margin-bottom: 18px; font-size: .92rem; }
+  .hero p { max-width: 700px; margin: 0 auto 28px; font-size: 1.08rem; opacity: .93; }
+  .hero .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  section { padding: 70px 0; }
+  section.soft { background: var(--soft); }
+  .sec-head { text-align: center; margin-bottom: 40px; }
+  .sec-head h2 { margin: 0 0 8px; font-size: 1.9rem; color: var(--primary); font-weight: 800; }
+  .sec-head span.line { display: block; width: 56px; height: 4px; background: var(--accent); margin: 0 auto; border-radius: 4px; }
+
+  .assistant { background: #fff; border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; max-width: 820px; margin: 0 auto; }
+  .assistant .head { background: var(--primary); color: #fff; padding: 16px 22px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-bottom: 3px solid var(--accent); }
+  .assistant .head small { opacity: .85; font-weight: 400; }
+  .chat { height: 400px; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; background: var(--soft); }
+  .msg { max-width: 88%; padding: 11px 15px; border-radius: 12px; white-space: pre-wrap; font-size: .97rem; }
+  .msg.bot { background: #fff; border: 1px solid var(--border); align-self: flex-start; }
+  .msg.user { background: var(--primary); color: #fff; align-self: flex-end; }
+  .msg .src { display: block; margin-top: 8px; font-size: .82rem; color: var(--muted); }
+  .msg .src b { color: var(--primary); }
+  .msg.fallback { border-right: 3px solid var(--accent); }
+  .msg.fallback a { color: var(--primary); font-weight: 700; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 18px 0; }
+  .chip { border: 1px solid var(--primary); color: var(--primary); background: #fff; border-radius: 999px; padding: 6px 14px; font-size: .88rem; cursor: pointer; font-family: inherit; }
+  .chip:hover { background: var(--primary); color: #fff; }
+  .chip.hl { background: var(--accent); border-color: var(--accent); color: #fff; }
+  form.ask { display: flex; gap: 10px; padding: 14px 18px 18px; }
+  form.ask input { flex: 1; padding: 12px 16px; border: 1px solid var(--border); border-radius: 10px; font: inherit; background: #fff; }
+  form.ask input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  form.ask button { white-space: nowrap; }
+
+  .assistant { max-width: 1100px; }
+  .assistant-layout { display: grid; grid-template-columns: 245px minmax(0, 1fr); align-items: stretch; }
+  .services-sidebar { background: #fff; border-left: 1px solid var(--border); padding: 18px 14px; }
+  .services-sidebar h3 { margin: 0 0 12px; color: var(--primary); font-size: 1rem; }
+  .services-sidebar .chips { flex-direction: column; padding: 0; }
+  .services-sidebar .chip { width: 100%; text-align: right; border-radius: 9px; white-space: normal; }
+  .chat-main { min-width: 0; }
+  .chat-main .chat { height: 460px; }
+  .assistant .head .chip { margin-inline-start: auto; }
+  @media (max-width: 600px) { .assistant-layout { grid-template-columns: 1fr; } }
+  footer { background: var(--primary); color: #E3E7F4; padding: 50px 0 22px; border-top: 4px solid var(--accent); }
+  footer .cols { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; }
+  footer h5 { color: #fff; margin: 0 0 12px; font-size: 1rem; }
+  footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  footer a:hover { color: var(--accent); }
+  .copy { text-align: center; border-top: 1px solid rgba(255,255,255,.15); margin-top: 34px; padding-top: 18px; font-size: .88rem; opacity: .85; }
+
+  @media (max-width: 900px) {
+    nav { display: none; }
+    footer .cols { grid-template-columns: 1fr; }
+    .hero { padding: 64px 0 56px; }
+    form.ask { flex-direction: column; }
+    .msg { max-width: 100%; }
+  }
+footer .social-links { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+footer .social-links a { display:grid; place-items:center; width:46px; height:46px; border:1px solid rgba(255,255,255,.45); border-radius:50%; color:#fff; }
+footer .social-links svg { width:23px; height:23px; }
+footer .social-links a:hover, footer .social-links a:focus-visible { background:var(--accent); color:var(--primary); outline:2px solid #fff; }
+</style>
 </head>
 <body>
-  <header>
-    <h1>المساعد الذكي لجائزة القصيم للتميز والإبداع</h1>
-    <p>إجابات مبنية على الأدلة الرسمية للدورة السابعة</p>
-  </header>
-  <main>
-    <div class="app">
-      <div class="bar"><strong>محادثة الاستفسارات</strong><button id="reset" type="button">محادثة جديدة</button></div>
-      <div id="chat" class="chat" aria-live="polite"><div class="msg bot">أهلاً ومرحباً بك. اكتب سؤالك أو اختر سؤالاً مقترحاً.</div></div>
-      <div class="suggestions" id="suggestions"></div>
-      <form id="form">
-        <input id="question" maxlength="300" required placeholder="اكتب سؤالك هنا..." aria-label="السؤال">
-        <button type="submit">إرسال</button>
-      </form>
+
+<div class="topbar">
+  <div class="container">
+    <span>الدورة السابعة 1448–1449هـ | 2026–2027م</span>
+  </div>
+</div>
+
+<header>
+  <div class="container">
+    <a class="logo" href="https://qassimaward.com/" target="_blank" rel="noopener">
+      <img src="data:image/png;base64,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" alt="شعار جائزة القصيم للتميز والإبداع" style="height:56px;width:auto">
+      <span>جائزة القصيم للتميز والإبداع</span>
+    </a>
+    <nav>
+      <ul>
+        <li><a href="#assistant">الاستفسارات</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <span class="tag">جائزة تقديرية وتنافسية</span>
+    <h1>جائزة القصيم للتميز والإبداع ٧</h1>
+    <p>جائزة تحت رعاية صاحب السمو الملكي أمير منطقة القصيم، تهدف إلى تشجيع التميز والإبداع وتكريم المتميزين في مختلف القطاعات.</p>
+    <div class="actions">
+      <a class="btn btn-gold" href="#assistant">اسأل مساعد الجائزة</a>
+      <a class="btn btn-ghost" href="https://qassimaward.com/" target="_blank" rel="noopener">التقديم للجائزة</a>
     </div>
-  </main>
-  <script>
-    const KB = [
-      { k:["فروع","المسارات","أفرع","كم فرع"], a:"للجائزة ستة فروع:\n1. التميز المؤسسي\n2. التميز في البحث العلمي والابتكار\n3. التميز في التعليم\n4. التميز البيئي\n5. التميز في القطاع غير الربحي\n6. التميز الوطني" },
-      { k:["من يحق","الفئات","المشاركة","يشارك","الترشيح"], a:"يتاح التقديم للجهات الحكومية ومؤسسات القطاع الخاص والقطاع غير الربحي والأفراد داخل المملكة العربية السعودية، وفق الفئات المحددة في دليل كل فرع." },
-      { k:["الأفراد","فردي","فرد","مشارك فرد"], a:"يجوز للأفراد المشاركة في فروع البحث العلمي والابتكار والتميز البيئي والتميز الوطني، وفق اشتراطات كل فرع." },
-      { k:["كيف أقدم","طريقة التقديم","كيف أشارك","أقدم مشاركتي","رفع المشاركة"], a:"التقديم عبر الموقع الرسمي للجائزة فقط:\nhttps://qassimaward.com/\nسجل الدخول أو أنشئ حساباً، واختر الفرع والمجال والفئة، ثم أكمل البيانات والشواهد وأرسل المشاركة." },
-      { k:["الموعد","آخر موعد","متى ينتهي","فترة التقديم","متى التقديم"], a:"ينتهي التقديم لجميع الفروع يوم الخميس 18 مارس 2027م، الموافق 10 شوال 1448هـ وفق تقويم أم القرى." },
-      { k:["الاشتراطات","الشروط العامة","شروط المشاركة","الشروط"], a:"تشمل الاشتراطات: التقديم داخل المملكة وفق فئات الفرع، الالتزام بالمواعيد، التقديم عبر الموقع الرسمي، وعدم الفوز بعمل سبق له الفوز بالجائزة لنفس الفرع في دورات سابقة." },
-      { k:["الشواهد","الأدلة","التوثيق","الإثبات"], a:"يجب أن تقود الشواهد القارئ مباشرة إلى موضع الإثبات، وأن توضح المدة ووحدة القياس والمصدر والرقم وترقيم الصفحات، مع التحقق من جودة البيانات وحماية البيانات الشخصية." },
-      { k:["التواصل","البريد","الإيميل","الدعم"], a:"البريد الإلكتروني الرسمي:\nqassimaward@alqassim.gov.sa\nالموقع الرسمي:\nhttps://qassimaward.com/" },
-      { k:["الرعاية","راعي","أرغب بالرعاية","المشاركة في الرعاية"], a:"للاستفسار عن المشاركة في رعاية الجائزة، تواصل مع فريق الجائزة عبر:\nqassimaward@alqassim.gov.sa\nأو عبر موقعها الرسمي:\nhttps://qassimaward.com/" },
-      { k:["الأدلة","تحميل الدليل","أجد الأدلة"], a:"الأدلة الرسمية ومعلومات الدورات متاحة من خلال الموقع الرسمي:\nhttps://qassimaward.com/" }
-    ];
-    const suggestions = ["كيف أقدم مشاركتي؟","من يحق له المشاركة؟","ما هي فروع الجائزة؟","متى آخر موعد للتقديم؟","أرغب بالمشاركة برعاية الجائزة؟","أين أجد أدلة الجائزة؟"];
-    const chat=document.getElementById("chat"), input=document.getElementById("question");
-    function add(text,cls){ const el=document.createElement("div"); el.className="msg "+cls; el.textContent=text; chat.appendChild(el); chat.scrollTop=chat.scrollHeight }
-    function norm(s){ return s.normalize("NFKC").replace(/[ً-ٟـ]/g,"").replace(/[إأآ]/g,"ا").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ة/g,"ه").replace(/[^؀-ۿa-zA-Z0-9\s]/g," ").toLowerCase().replace(/\s+/g," ").trim() }
-    function answer(q){ const n=norm(q); let best=null,score=-1; for(const item of KB){let s=0;for(const k of item.k)if(n.includes(norm(k)))s+=3;if(s>score){score=s;best=item}} return score>0?best.a:"لم أجد إجابة مؤكدة لهذا السؤال في المحتوى المضمن. يمكنك مراجعة الموقع الرسمي أو التواصل مع فريق الجائزة:\nhttps://qassimaward.com/\nqassimaward@alqassim.gov.sa" }
-    document.getElementById("form").addEventListener("submit",e=>{e.preventDefault();const q=input.value.trim();if(!q)return;add(q,"user");input.value="";setTimeout(()=>add(answer(q),"bot"),250)});
-    document.getElementById("reset").addEventListener("click",()=>{chat.replaceChildren();add("أهلاً ومرحباً بك. اكتب سؤالك أو اختر سؤالاً مقترحاً.","bot")});
-    const box=document.getElementById("suggestions"); suggestions.forEach(s=>{const b=document.createElement("button");b.textContent=s;b.onclick=()=>{input.value=s;document.getElementById("form").requestSubmit()};box.appendChild(b)});
-  </script>
+  </div>
+</section>
+
+<section id="assistant">
+  <div class="container">
+    <div class="sec-head"><h2>مساعد الاستفسارات</h2><span class="line"></span></div>
+    <div class="assistant">
+      <div class="head">المساعد الذكي <button type="button" class="chip" onclick="resetChat()">محادثة جديدة</button></div><div class="assistant-layout"><aside class="services-sidebar" aria-label="الأسئلة المقترحة"><h3>الأسئلة الأكثر شيوعاً</h3><div id="chips" class="chips"></div></aside><div class="chat-main">
+      <div class="chat" id="chat" aria-live="polite">
+        <div class="msg bot">أهلاً ومرحباً بك. اكتب سؤالك أو اختر من الأسئلة الأكثر شيوعاً.</div>
+      </div>
+      <form class="ask" id="askForm" autocomplete="off">
+        <input type="text" id="q" placeholder="اكتب سؤالك هنا..." maxlength="300" required>
+        <button type="submit" class="btn btn-primary">إرسال</button>
+      </form>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="cols">
+      <div>
+        <h5>جائزة القصيم للتميز والإبداع</h5>
+        <p style="margin:0">جائزة تقديرية وتنافسية تحت رعاية صاحب السمو الملكي أمير منطقة القصيم.</p>
+      </div>
+      <div>
+        <h5>التواصل</h5>
+        <ul class="social-links"><li><a href="https://qassimaward.com/" target="_blank" rel="noopener noreferrer" aria-label="الموقع الإلكتروني الرسمي" title="الموقع الإلكتروني الرسمي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg></a></li><li><a href="https://x.com/QassimAward" target="_blank" rel="noopener noreferrer" aria-label="منصة X" title="منصة X"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path fill="currentColor" stroke="none" d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.5 22H2.3l7.3-8.4L1.9 2h6.5l4.5 6.9L18.9 2ZM17.8 20h1.7L7.4 3.9H5.6L17.8 20Z"/></svg></a></li><li><a href="https://www.linkedin.com/company/%D8%AC%D8%A7%D8%A6%D8%B2%D8%A9-%D8%A7%D9%84%D9%82%D8%B5%D9%8A%D9%85-%D9%84%D9%84%D8%AA%D9%85%D9%8A%D8%B2-%D9%88%D8%A7%D9%84%D8%A5%D8%A8%D8%AF%D8%A7%D8%B9/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path fill="currentColor" stroke="none" d="M5.2 8.5H2V22h3.2zM3.6 2a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8ZM8.4 8.5h3.1v1.8h.1c.5-1 1.6-2.2 3.8-2.2 4 0 4.8 2.6 4.8 6V22H17v-7c0-1.7 0-3.8-2.3-3.8s-2.7 1.8-2.7 3.7V22H8.4Z"/></svg></a></li></ul>
+      </div>
+    </div>
+    <div class="copy">جائزة القصيم للتميز والإبداع - الدورة السابعة</div>
+  </div>
+</footer>
+
+<script>
+const CONTACT_EMAIL = "qassimaward@alqassim.gov.sa";
+
+/* ==========================================================
+   قاعدة المعرفة: مبنية على أدلة الجائزة الرسمية للدورة السابعة
+   (الدليل التعريفي، دليل المتقدم، أدلة الفروع الستة).
+   أدلة المحكّمين داخلية ولم تُدرج هنا عمدًا.
+   ========================================================== */
+const KB = [
+  {
+    question: "ما هي جائزة القصيم للتميز والإبداع؟",
+    keywords: ["تعريف", "عن الجائزة", "ما هي جائزة", "نبذة"],
+    answer: "جائزة تقديرية وتنافسية تحت رعاية صاحب السمو الملكي أمير منطقة القصيم، تهدف إلى تشجيع أفراد المجتمع والمؤسسات الحكومية والخاصة وغير الربحية على تبني مفهوم التميز والإبداع، واحتضان الأفكار والمبادرات، وتكريم المتميزين. وهي في دورتها السابعة للفترة 1448–1449هـ (2026–2027م).",
+    source: "الدليل التعريفي، ص 9"
+  },
+  {
+    question: "ما فروع الجائزة؟",
+    keywords: ["فروع", "الفروع", "المسارات", "كم فرع", "أفرع"],
+    answer: "للجائزة ستة فروع:\n1) التميز المؤسسي\n2) التميز في البحث العلمي والابتكار\n3) التميز في التعليم\n4) التميز البيئي\n5) التميز في القطاع غير الربحي\n6) التميز الوطني\nولكل فرع دليل مستقل يحدد فئاته وشروطه ومعاييره وأدلته.",
+    source: "الدليل التعريفي، ص 15"
+  },
+  {
+    question: "من يحق له التقديم؟",
+    keywords: ["من يحق", "من يستطيع", "من يشارك", "نطاق المشاركة", "نطاق التقديم", "الفئات", "الفئة"],
+    answer: "يتاح التقديم للجهات الحكومية ومؤسسات القطاع الخاص والقطاع غير الربحي والأفراد داخل المملكة العربية السعودية فقط، وفق الفئات المحددة في دليل كل فرع:\n- التميز المؤسسي: المؤسسات الحكومية فقط.\n- البحث العلمي والابتكار: الأفراد والمؤسسات.\n- التعليم: مؤسسات القطاع الحكومي والخاص وغير الربحي.\n- البيئي: الأفراد والمؤسسات.\n- القطاع غير الربحي: مؤسسات القطاع غير الربحي فقط.\n- الوطني: المؤسسات والأفراد.",
+    source: "دليل المتقدم، ص 2؛ أدلة الفروع"
+  },
+  {
+    question: "هل يجوز للأفراد المشاركة؟",
+    keywords: ["هل يجوز للأفراد", "يشارك فرد", "الأفراد يشاركون", "مشاركة فردية", "للفرد", "فردي", "أفراد"],
+    answer: "نعم، يجوز للأفراد المشاركة في فرع البحث العلمي والابتكار، وفرع التميز البيئي، وفرع التميز الوطني، وفق الاشتراطات الخاصة بكل فرع. أما فرع التميز في التعليم وفرع القطاع غير الربحي فيقتصران على المؤسسات، وفرع التميز المؤسسي على المؤسسات الحكومية فقط.",
+    source: "دليل المتقدم، ص 17؛ أدلة الفروع"
+  },
+  {
+    question: "هل يجوز الفوز بمشاركة سبق لها الفوز؟",
+    keywords: ["فاز سابقا", "سبق لها الفوز", "سبق له الفوز", "فوز سابق", "فائز سابق", "مشاركة سابقة", "فزت سابقا"],
+    answer: "لا تمنح الجائزة لأي عمل سبق له الفوز بجائزة القصيم للتميز والإبداع في دوراتها السابقة لنفس الفرع. ويمكن التقديم لفرع آخر من فروع الجائزة. وإذا كان العمل امتدادًا لإنجاز فاز بالجائزة، فوضّح الفرق بين الإنجاز الجديد والسابق، وارفع الحالة عبر المسار الرسمي للاستفسار قبل التقديم.",
+    source: "دليل المتقدم، ص 2–3؛ الدليل التعريفي، ص 25"
+  },
+  {
+    question: "كيف أقدم مشاركتي؟",
+    keywords: ["كيف أقدم", "طريقة التقديم", "كيف أشارك", "كيف أقدّم", "خطوات التقديم", "أقدم مشاركتي", "التقديم على الجائزة", "ارفع المشاركة", "رفع المشاركة", "رفع مشاركتي"],
+    answer: "التقديم عبر الموقع الإلكتروني الرسمي للجائزة فقط: https://qassimaward.com/\n1) سجّل الدخول أو أنشئ حسابًا.\n2) اختر الفرع والمجال والفئة المناسبة.\n3) أكمل البيانات والإجابات والشواهد المطلوبة.\n4) راجع الطلب ثم أرسله.\nبعد الإرسال يظهر طلبك في قائمة المشاركات، فاحتفظ برقمه وتابع حالته.",
+    source: "دليل المتقدم، ص 14"
+  },
+  {
+    question: "هل يمكن التقديم بالبريد الإلكتروني؟",
+    keywords: ["بالبريد", "عبر البريد", "بالإيميل", "إرسال المشاركة", "هل أرسل المشاركة"],
+    answer: "التقديم يتم عبر الموقع الإلكتروني الرسمي للجائزة فقط، ولم يرد في أدلتها قبول التقديم بالبريد الإلكتروني أو بأي وسيلة أخرى.",
+    source: "الدليل التعريفي، ص 25؛ دليل المتقدم، ص 14"
+  },
+  {
+    question: "هل يمكن تعديل المشاركة بعد الإرسال؟",
+    keywords: ["تعديل بعد", "تعديل المشاركة", "أعدل مشاركتي", "تعديل الطلب", "تغيير بعد الإرسال"],
+    answer: "يُرجع في إمكانية التعديل بعد الإرسال إلى التعليمات المنشورة على الموقع الإلكتروني للجائزة، فاتبعها كما وردت.",
+    source: "دليل المتقدم، ص 14"
+  },
+  {
+    question: "ماذا يحدث بعد إرسال المشاركة؟",
+    keywords: ["مراحل الطلب", "حالة الطلب", "متابعة طلبي", "متابعة الطلب", "رقم الطلب", "تم إرسال", "ماذا بعد الإرسال", "تغيرت الحالة"],
+    answer: "يظهر الطلب في قائمة المشاركات مع رقمه وتاريخ التقديم وحالته. تمر المشاركة بالفرز والتحقق من الأهلية لدى الأمانة العامة واللجنة العلمية، ثم اعتماد مجلس الأمناء، ثم إظهار النتائج. ولا يعني تغيّر حالة الطلب إلى «فوز المشاركة» أي نتيجة نهائية.",
+    source: "دليل المتقدم، ص 14"
+  },
+  {
+    question: "هل يعني قبول الطلب أنني سأفوز؟",
+    keywords: ["هل تعني أهلية", "أهلية الطلب", "هل القبول يعني", "هل الترشح يعني", "يعني الفوز", "هل يعني الفوز"],
+    answer: "لا. الترشيحات تخضع للتحكيم وفق المعايير العلمية المعتمدة، والنتائج لا تُعلن إلا بعد اعتمادها.",
+    source: "دليل المتقدم، ص 17"
+  },
+  {
+    question: "كيف يتم تقييم المشاركة؟",
+    keywords: ["كيف يتم التقييم", "كيف يقيم", "تقييم المشاركة", "درجة المحك", "الدرجات", "كيف تُقيّم", "كيف يُقيَّم", "سلم الدرجات"],
+    answer: "يُقيَّم كل محك من 0 إلى 5 وفق كفاية الشواهد: مستوفٍ (5)، مستوفٍ جزئيًا (من 1 إلى 4)، غير مستوفٍ (0). ثم تُحتسب الدرجة الموزونة وفق نموذج التحكيم المعتمد للفرع.",
+    source: "دليل المتقدم، ص 9"
+  },
+  {
+    question: "ما الشواهد والأدلة المقبولة؟",
+    keywords: ["الشواهد", "الأدلة", "ما الأدلة", "كيف أثبت", "توثيق", "تقديم الأدلة", "نظم الشواهد"],
+    answer: "الشاهد الجيد يقود القارئ مباشرة إلى موضع الإثبات ويبيّن مصدر البيانات:\n1) ترقيم واضح: سمِّ الملفات بأسماء قصيرة دالة، واذكر رقم الشاهد والصفحة في إجابتك.\n2) فحص الجودة: اذكر وحدة القياس والفترة وعدد المستفيدين ومصدر البيانات، وميّز بين العدد الكلي والأفراد.\n3) الخصوصية: أرفق ما يثبت المعيار فقط، وأخفِ البيانات الشخصية غير الضرورية.",
+    source: "دليل المتقدم، ص 12–13"
+  },
+  {
+    question: "كيف أكتب الإجابة بصياغة موثقة؟",
+    keywords: ["صياغة الإجابة", "كيف أكتب الإجابة", "الادعاء", "كيف أكتب", "صياغة موثقة"],
+    answer: "حدد المعيار، واذكر الرقم والفترة والمصدر، واربط النتيجة بمؤشر قابل للتحقق. مثال افتراضي للتدريب: بدلًا من «حقق المشروع نجاحًا كبيرًا»، اكتب: «خفض المشروع متوسط الاستهلاك الشهري من 100 إلى 80 مترًا مكعبًا خلال فترتين متماثلتين، أي بنسبة 20%، وفق سجل العدادات (شاهد 01)».",
+    source: "دليل المتقدم، ص 12"
+  },
+  {
+    question: "هل الأرقام والأمثلة في الدليل حقيقية؟",
+    keywords: ["الأمثلة", "الأرقام في الدليل", "بيانات افتراضية", "هل الأرقام حقيقية", "أمثلة افتراضية"],
+    answer: "الأرقام والوثائق الواردة في الأدلة أمثلة افتراضية للتدريب فقط، ولا تستخدم بيانات شخصية أو سرية، ولا يلزم الالتزام بها لإثبات المعيار.",
+    source: "دليل المتقدم، ص 12؛ دليل فرع التميز البيئي"
+  },
+  {
+    question: "ما الاشتراطات العامة للمشاركة؟",
+    keywords: ["الاشتراطات العامة", "الشروط العامة", "شروط الجائزة", "الشروط والأحكام", "شروط المشاركة", "الشروط"],
+    answer: "1) التقديم متاح للجهات الحكومية ومؤسسات القطاع الخاص والقطاع غير الربحي والأفراد داخل المملكة فقط، وفق الفئات المحددة في دليل كل فرع.\n2) الالتزام بالمراحل الزمنية للجائزة.\n3) التقديم عبر الموقع الإلكتروني للجائزة فقط.\n4) عدم منح الجائزة لأي عمل سبق له الفوز بها في دوراتها السابقة.\n5) لا يحق لأعضاء مجلس الأمناء وأعضاء لجان الجائزة ومنسوبي الأمانة العامة الترشح، ولا للجهات التي يرتبطون بها ارتباطًا مباشرًا.\n6) استكمال متطلبات الترشيح المنشورة على الموقع.\n7) تخضع جميع الترشيحات للتحكيم وفق المعايير العلمية المعتمدة.",
+    source: "الدليل التعريفي، ص 25"
+  },
+  {
+    question: "ما شروط فرع التميز المؤسسي؟",
+    keywords: ["المؤسسي", "التميز المؤسسي", "شروط المؤسسي", "شروط فرع التميز", "التميز الموسسي", "فرع التميز المؤسسي"],
+    answer: "الفئة: المؤسسات الحكومية في جميع مناطق المملكة فقط.\nالاشتراط: تقديم الأدلة والشواهد المطلوبة لرصد تميز الأداء المؤسسي.\nالمعايير الخمسة: القيادة والإدارة، والتخطيط الاستراتيجي، والموارد البشرية، والموارد المالية والأصول، والمسؤولية الاجتماعية.",
+    source: "دليل فرع التميز المؤسسي، ص 2–9"
+  },
+  {
+    question: "ما شروط فرع البحث العلمي والابتكار؟",
+    keywords: ["البحث العلمي", "الابتكار", "الذكاء الاصطناعي", "براءة", "أوراق بحثية", "Scopus", "Web of Science"],
+    answer: "المجالات: الذكاء الاصطناعي والمياه، وتُمنح جائزة واحدة لكل مجال.\nالفئات: الأفراد والمؤسسات الحكومية والخاصة وغير الربحية.\nالمسار الأول، التميز في البحث العلمي: معايير أهمية النشاط وأهدافه، والمخرجات البحثية وجودتها، وأثر المخرجات، والملف التعريفي للباحث أو الفريق. ومن المعايير عدد الأوراق المنشورة في مجلات مدرجة في Web of Science أو Scopus.\nالمسار الثاني، التميز في الابتكار: يجب أن يكون الابتكار منتجًا نهائيًا وليس فكرة، ومعيارا فكرة الابتكار وأثره. ومن المعايير حماية الابتكار ببراءة اختراع مسجلة أو طلب براءة مودع لدى الهيئة السعودية للملكية الفكرية.",
+    source: "دليل فرع البحث العلمي والابتكار، ص 2–7"
+  },
+  {
+    question: "ما شروط فرع التميز في التعليم؟",
+    keywords: ["التعليم", "ذوي الإعاقة", "تعليم ذوي", "مبادرات التعليم"],
+    answer: "الفئات: مؤسسات القطاع الحكومي والخاص وغير الربحي فقط، في مجال مبادرات تعليم ذوي الإعاقة.\nالاشتراطات: أن تكون الجهة قائمة ولها تقارير أداء إداري ومالي لثلاث سنوات على الأقل، وأن تكون المبادرة مطبقة فعليًا لمدة لا تقل عن عام، وتقديم أدلة كمية ونوعية على الأثر التعليمي والتنموي.\nالمعايير الخمسة: الأداء المؤسسي، وتحقيق جودة التعليم، والاستدامة والتطوير، والابتكار، والبيئة التعليمية.",
+    source: "دليل فرع التميز في التعليم، ص 2–6"
+  },
+  {
+    question: "ما شروط فرع التميز البيئي؟",
+    keywords: ["البيئي", "الاستدامة البيئية", "البيئة", "تميز بيئي"],
+    answer: "المجال: الاستدامة البيئية، وهو جائزة واحدة.\nالفئات: الأفراد والمؤسسات الحكومية والخاصة وغير الربحية.\nالمعايير الأربعة: الاستراتيجية، والموارد، وأثر المشروع، والتطوير والتحسين.\nأمثلة على الشواهد: سجلات استهلاك الموارد، وتقارير الرصد، ونتائج خفض الهدر، وخطة استمرار الأثر البيئي.",
+    source: "دليل فرع التميز البيئي، ص 2–5"
+  },
+  {
+    question: "ما شروط فرع التميز في القطاع غير الربحي؟",
+    keywords: ["القطاع غير الربحي", "غير الربحي", "البرامج والمبادرات", "المبادرات غير الربحية"],
+    answer: "الفئة: مؤسسات القطاع غير الربحي فقط.\nالاشتراط: أن تكون المبادرة أو البرنامج منفذة خلال الأعوام الثلاثة الماضية، وتقديم الشواهد المرتبطة بتحقيق المعايير.\nالمعايير الأربعة: الاستراتيجية الخاصة بالبرامج والمبادرات، وتنفيذ المبادرة أو البرنامج، والأثر الاجتماعي، والتطوير والتحسين.",
+    source: "دليل فرع التميز في القطاع غير الربحي، ص 2–6"
+  },
+  {
+    question: "ما شروط فرع التميز الوطني؟",
+    keywords: ["الوطني", "المسؤولية المجتمعية", "التميز الوطني", "التطوع"],
+    answer: "المجال: المسؤولية المجتمعية، وهو جائزة واحدة.\nالفئات: المؤسسات (الحكومية والخاصة وغير الربحية) والأفراد، وتُطبق معايير الجائزة على الأفراد بما يناسب طبيعة المشاركة الفردية.\nالمعايير الأربعة: الاستراتيجية، وتنفيذ المشروع، والأثر الاجتماعي، والتطوير والتحسين.\nيجب تقديم الأدلة والشواهد لكل معيار.",
+    source: "دليل فرع التميز الوطني، ص 2–6"
+  },
+  {
+    question: "ما الجوائز التي تمنحها الجائزة؟",
+    keywords: ["الجوائز", "الجائزة المالية", "قيمة الجائزة", "القدوة الحسنة", "التكريمية", "جوائز الجائزة"],
+    answer: "الجوائز التكريمية:\n- القدوة الحسنة: جائزة تقديرية سنوية تمنح بترشيح من مجلس الأمناء لمنشأة أو شخصية لها إسهامات وجهود كبيرة في خدمة الوطن، وتحدد في كل دورة.\n- الجائزة التكريمية المستحدثة: تمنح لشخصية واحدة في كل دورة لإسهامات مؤثرة، بترشيح من صاحب السمو الملكي أمير منطقة القصيم.\nالجوائز التنافسية: تُمنح جائزة واحدة لكل فرع أو مجال حسب الفرع.\nلم ترد في المواد المرفوعة قيمة مالية للجوائز.",
+    source: "الدليل التعريفي، ص 18–24"
+  },
+  {
+    question: "ما مزايا المشاركة في الجائزة؟",
+    keywords: ["مزايا المشاركة", "فوائد المشاركة", "لماذا أشارك", "ما فائدة المشاركة", "مزايا"],
+    answer: "- دعم وتعزيز التميز المؤسسي لتحقيق الجودة الشاملة.\n- تنمية قدرات أفراد المجتمع على الأداء المتميز والإبداع.\n- الاستفادة من خبرات المتميزين وتجاربهم من خلال النماذج الفائزة.\n- تكوين بيئة داعمة للتنافسية الإيجابية بين المنشآت و/أو الأفراد.",
+    source: "الدليل التعريفي، ص 16؛ دليل المتقدم، ص 16"
+  },
+  {
+    question: "ماذا يحصل الفائز؟",
+    keywords: ["مزايا الحصول", "ماذا يحصل الفائز", "الفائز يحصل", "وسام", "تكريم الفائز", "حصول الفائز"],
+    answer: "1) الحصول على وسام التميز والتكريم الرسمي من سمو أمير المنطقة رئيس مجلس أمناء الجائزة.\n2) الإعلان عن المنشآت أو الأفراد الفائزين في وسائل الإعلام.\n3) طرح نموذج المنشآت أو الأفراد الفائزين كأفضل ممارسة للعام الحالي.",
+    source: "الدليل التعريفي، ص 17؛ دليل المتقدم، ص 16"
+  },
+  {
+    question: "من يشرف على الجائزة؟",
+    keywords: ["مجلس الأمناء", "من يشرف", "أمين الجائزة", "امين الجائزة", "الأمين العام", "اللجنة التنفيذية", "الأمانة العامة", "هيكل الجائزة", "الهيكل التنظيمي"],
+    answer: "يتبع مجلس الأمناء (برئاسة أمير المنطقة) لجنة الحوكمة واللجنة التنفيذية. وتتبع اللجنة التنفيذية لجنة الإعداد للحفل والأمانة العامة ولجنة تنمية الموارد المالية. وتتبع الأمانة العامة المالية والصندوق ولجنة التحكيم واللجنة العلمية والمدير التنفيذي. الدليل التعريفي لا يذكر اسم أمين الجائزة أو اسم المدير التنفيذي، وللاستفسار عن المسؤولين تواصل مع الجائزة عبر القنوات الرسمية.",
+    source: "الدليل التعريفي، ص 11"
+  },
+  {
+    question: "متى يبدأ التقديم وينتهي؟",
+    keywords: ["موعد", "متى", "آخر موعد", "المهلة", "تاريخ الإغلاق", "فترة التقديم", "متى يبدأ"],
+    answer: "ينتهي التقديم لجميع الفروع يوم الخميس 18 مارس 2027م، الموافق 10 شوال 1448هـ وفق تقويم أم القرى.",
+    source: "الموقع الإلكتروني للجائزة"
+  },
+  {
+    question: "كيف أتواصل مع الجائزة؟",
+    keywords: ["تواصل", "التواصل", "البريد", "الإيميل", "قنوات", "موقع الجائزة", "حساب الجائزة", "للتواصل", "الدعم"],
+    answer: "البريد الإلكتروني: qassimaward@alqassim.gov.sa\nالموقع: www.alqassim.gov.sa/QASSIMAWARD\nالحساب الرسمي: @QassimAward\nتنبيه: لا ترسل كلمات المرور أو بيانات حساسة عبر قنوات غير مخصصة. وعند الحاجة إلى دعم، تواصل عبر القنوات الرسمية مع تحديد الفرع ورقم الطلب ووصف المشكلة.",
+    source: "الدليل التعريفي، ص 25؛ دليل المتقدم، ص 15"
+  },
+  {
+    question: "كيف تُحمى بياناتي ومشاركتي؟",
+    keywords: ["سرية", "خصوصية", "بياناتي", "معلوماتي", "البيانات الشخصية", "حماية البيانات"],
+    answer: "شارك فقط ما يثبت المعيار، وأخفِ البيانات الشخصية غير الضرورية، وتحقق من الإذن اللازم قبل رفع أي وثيقة، وتأكد من اتساق النسخ والتواريخ والأرقام قبل الرفع. ولا ترسل كلمات المرور أو بيانات حساسة عبر قنوات غير مخصصة.",
+    source: "دليل المتقدم، ص 13–15"
+  },
+  {
+    question: "ما الذي أراجعه قبل الإرسال؟",
+    keywords: ["قبل الإرسال", "قائمة المراجعة", "مراجعة قبل", "قبل أن أرسل", "تأكد قبل", "قبل التقديم"],
+    answer: "- تحقق من أهليتك وأن مشاركتك لم تسبق لها الفوز في دورات الجائزة السابقة.\n- اختر الفرع والمجال والفئة الصحيحين، واقرأ دليل الفرع كاملًا.\n- أجب عن كل معيار مطلوب بوضوح، واربط النتائج بمؤشرات وفترات ووحدات قياس قابلة للتحقق.\n- أرفق شواهد واضحة ومصرحًا بمشاركتها.\n- استكمل متطلبات الموقع، وبعد الإرسال تحقق من ظهور الطلب واحفظ رقمه.",
+    source: "دليل المتقدم، ص 15"
+  },
+  {
+    question: "من هو راعي الحفل؟",
+    keywords: ["راعي الحفل", "الرعاية", "رعاية الحفل", "من راعي"],
+    answer: "لم يرد في الأدلة اسم راعٍ لحفل التكريم. أما الجائزة فتكون تحت رعاية صاحب السمو الملكي أمير منطقة القصيم. للاستفسار عن الرعاية والحفل تواصل مع الجائزة عبر القنوات الرسمية.",
+    source: "الدليل التعريفي، ص 9 و 11"
+  },
+  {
+    question: "ما مميزات الرعاية؟",
+    keywords: ["مميزات الرعاية", "فوائد الرعاية", "مزايا الرعاية", "ما فوائد الرعاية"],
+    answer: "الأدلة المرفوعة لا تتضمن تفاصيل مزايا الرعاية أو شروطها. للحصول على تفاصيلها راجع الموقع الرسمي للجائزة أو تواصل معها عبر البريد qassimaward@alqassim.gov.sa.",
+    source: "الموقع الرسمي للجائزة"
+  },
+  {
+    question: "كيف أشارك في الرعاية؟",
+    keywords: ["كيف أشارك في الرعاية", "المشاركة في الرعاية", "كيف أكون راعي", "أرغب بالرعاية", "برعاية الجائزة", "المشاركة برعاية"],
+    answer: "لم ترد في الأدلة خطوات للمشاركة في الرعاية. يُطلب ذلك عبر القنوات الرسمية للجائزة: الموقع الرسمي أو البريد qassimaward@alqassim.gov.sa.",
+    source: "الموقع الرسمي للجائزة"
+  },
+  {
+    question: "أين أجد أدلة الجائزة؟",
+    keywords: ["أين أجد", "ادلة الجائزة", "تحميل الدليل", "تحميل الأدلة"],
+    answer: "الموقع الرسمي للجائزة هو المرجع المعتمد لما يخص الجائزة وأدلتها: https://qassimaward.com/",
+    source: "الموقع الرسمي للجائزة"
+  },
+  {
+    question: "من الفائزون في الدورات السابقة؟",
+    keywords: ["الفائزون", "الفائزين", "قائمة الفائزين"],
+    answer: "لم ترد في الأدلة قائمة بأسماء الفائزين في الدورات السابقة. ويمكن الاطلاع على نتائج الدورات السابقة عبر الموقع الرسمي أو التواصل مع الجائزة عبر qassimaward@alqassim.gov.sa.",
+    source: "الموقع الرسمي للجائزة"
+  },
+  {
+    question: "هل يمكن الفوز مرتين؟",
+    keywords: ["الفوز مرتين", "فوز مرتين", "يمكن الفوز مرتين", "أكثر من فرع", "فوز بأكثر من فرع"],
+    answer: "لا يمكن الفوز بأكثر من فرع في الدورة الواحدة، إذ يكون الفوز لفرع واحد فقط.",
+    source: ""
+  }
+];
+
+const SUGGESTIONS = ["كيف أشارك؟", "من يحق له المشاركة؟", "هل يمكن للأفراد المشاركة؟", "ما هي فروع الجائزة؟", "أرغب بالمشاركة برعاية الجائزة؟", "أين أجد أدلة الجائزة؟", "ما الاشتراطات العامة؟", "متى آخر موعد للتقديم؟"];
+const HIGHLIGHT = ["أرغب بالمشاركة برعاية الجائزة؟"];
+
+function norm(s) {
+  return s.normalize("NFKC")
+    .replace(/[ً-ٟـ]/g, "")
+    .replace(/[إأآ]/g, "ا").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ى/g, "ي").replace(/ة/g, "ه")
+    .replace(/[^؀-ۿa-zA-Z0-9\s]/g, " ")
+    .toLowerCase().replace(/\s+/g, " ").trim();
+}
+
+function lev(a, b) {
+  const m = a.length, n = b.length;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+
+/* يسمح بأخطاء الإدخال الشائعة (حرف زائد أو ناقص أو مبدل) */
+function tokenMatch(t, k) {
+  if (t === k) return true;
+  const allow = k.length >= 6 ? 2 : k.length >= 4 ? 1 : 0;
+  return allow > 0 && lev(t, k) <= allow;
+}
+
+function keywordScore(qn, qTokens, kn) {
+  if (qn.includes(kn)) return 2;
+  const kTokens = kn.split(" ").filter(t => t.length >= 3);
+  if (!kTokens.length) return 0;
+  return kTokens.every(k => qTokens.some(t => tokenMatch(t, k))) ? 2 : 0;
+}
+
+function search(question) {
+  const qn = norm(question);
+  const qTokens = qn.split(" ").filter(t => t.length >= 3);
+  const scored = [];
+  for (const item of KB) {
+    let score = 0;
+    for (const k of item.keywords) score += keywordScore(qn, qTokens, norm(k));
+    const text = norm(item.question + " " + item.answer);
+    for (const t of qTokens) if (text.includes(t)) score += 0.5;
+    if (score > 0) scored.push({ item, score });
+  }
+  scored.sort((a, b) => b.score - a.score);
+  return scored.length && scored[0].score >= 1.5 ? scored[0].item : null;
+}
+
+const chat = document.getElementById("chat");
+
+function addMessage(text, cls, srcLabel) {
+  const div = document.createElement("div");
+  div.className = "msg " + cls;
+  div.textContent = text;
+  if (srcLabel) {
+    const s = document.createElement("span");
+    s.className = "src";
+    const b = document.createElement("b");
+    b.textContent = "راجع: ";
+    s.appendChild(b);
+    s.appendChild(document.createTextNode(srcLabel + " | الموقع الرسمي للجائزة: https://qassimaward.com/"));
+    div.appendChild(s);
+  }
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function addFallback(question) {
+  const div = document.createElement("div");
+  div.className = "msg bot fallback";
+  div.textContent = "لم أجد إجابة مؤكدة لهذا السؤال في الأدلة الرسمية للجائزة، ولن أقدّم معلومة غير موثقة. يمكنك إرسال سؤالك مباشرة إلى فريق الجائزة، أو الرجوع إلى الموقع الرسمي: https://qassimaward.com/";
+  div.appendChild(document.createElement("br"));
+  const a = document.createElement("a");
+  a.href = "mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent("استفسار عن الجائزة") + "&body=" + encodeURIComponent(question);
+  a.textContent = "إرسال السؤال إلى فريق الجائزة";
+  div.appendChild(a);
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function ask(question) {
+  const q = question.trim();
+  if (!q) return;
+  addMessage(q, "user");
+  const hit = search(q);
+  setTimeout(() => hit ? addMessage(hit.answer, "bot") : addFallback(q), 300);
+}
+
+document.getElementById("askForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const input = document.getElementById("q");
+  ask(input.value);
+  input.value = "";
+});
+
+function resetChat() {
+  chat.replaceChildren();
+  addMessage("أهلاً ومرحباً بك. اكتب سؤالك أو اختر من الأسئلة الأكثر شيوعاً.", "bot");
+}
+
+const chips = document.getElementById("chips");
+SUGGESTIONS.forEach(s => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "chip" + (HIGHLIGHT.includes(s) ? " hl" : "");
+  b.textContent = s;
+  b.addEventListener("click", () => ask(s));
+  chips.appendChild(b);
+});
+</script>
 </body>
 </html>
